@@ -353,10 +353,31 @@ footer{display:flex;justify-content:space-between;gap:12px;align-items:center;fo
 }
 @media(max-height:540px) and (max-width:760px) and (min-width:480px){#game{padding:8px 16px;gap:8px}}
 
-/* 2 — Color: keep the warm heritage tone and user-requested gradient, but remove
-   the competing peach/mint fields and let the real machine provide saturated color. */
+/* 2 — Color: preserve the warm heritage tone and shop interface palette. */
 :root{--shop-paper:#f7f3e9;--shop-panel:#fdfbf5;--shop-raised:#efebe0;--shop-hairline:#253d3530;--shop-primary:#243e35;--shop-secondary:#4f6056;--shop-muted:#697366;--shop-accent:#315a47;--shop-red:#b63827;background:var(--shop-paper)}
-body{background:linear-gradient(155deg,#faf7ef 0%,#f1ece0 100%);background-attachment:fixed}
+/* Responsive ambient color, in the existing warm retro capsule palette.
+   The background follows the page dimensions, including mobile viewport changes. */
+body{
+  min-height:100vh;min-height:100dvh;
+  background-color:#f5ead7;
+  background-image:
+    radial-gradient(ellipse 78% 88% at 6% 3%,#f5cda9 0%,transparent 75%),
+    radial-gradient(ellipse 62% 76% at 39% 34%,#fff1cc 0%,transparent 80%),
+    radial-gradient(ellipse 85% 92% at 100% 100%,#a9cdb3 0%,transparent 78%),
+    linear-gradient(125deg,#f6dfbf 0%,#f7f1db 52%,#d5e4d0 100%);
+  background-repeat:no-repeat;
+  background-size:100% 100%;
+  background-attachment:scroll;
+}
+@media(max-width:760px),(max-aspect-ratio:3/4){
+  body{
+    background-image:
+      radial-gradient(ellipse 110% 56% at 0% 0%,#f5cda9 0%,transparent 78%),
+      radial-gradient(ellipse 100% 52% at 48% 42%,#fff1cc 0%,transparent 86%),
+      radial-gradient(ellipse 110% 50% at 100% 100%,#a9cdb3 0%,transparent 90%),
+      linear-gradient(165deg,#f6dfbf 0%,#f7f1db 52%,#d5e4d0 100%);
+  }
+}
 #game .hero .eyebrow{color:var(--shop-secondary)}
 #game .hero .brand-wordmark{color:var(--shop-red)}
 #game .hero h1,#game .hero .second-line{color:var(--shop-primary)}
