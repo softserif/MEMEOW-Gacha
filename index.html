@@ -17,8 +17,13 @@ h1,h2{font-weight:700;letter-spacing:-.045em}
 .hero h1{font-weight:700;letter-spacing:-.05em}
 .hero .second-line{font-style:normal}
 #collection .collection-header h2{letter-spacing:-.04em}
-/* Knob-only play: retain legacy controls for the existing game-state logic. */
-#machine .controls{display:none!important}
+/* The knob handles single draws; the compact secondary button draws five. */
+#machine .controls{width:auto;align-self:center;padding:4px 0 10px}
+#machine .pull-row{display:flex;justify-content:center}
+#machine #pull-one{display:none!important}
+#machine #pull-five{text-align:center;min-height:44px;padding:8px 24px;border-radius:9px}
+#machine #pull-five>span:first-child{display:block;font-size:15px;line-height:1.15;letter-spacing:-.015em}
+#machine #pull-five small{display:none}
 </style>
 </head>
 <body>
@@ -27,7 +32,7 @@ h1,h2{font-weight:700;letter-spacing:-.045em}
     <div class="hero-copy">
       <div class="eyebrow">MEMEOW! <span class="eyebrow-separator"></span> INTERNET CAT CAPSULE CLUB</div>
       <h1 id="page-title" aria-label="Catch the memeows!"><span class="hero-line first-line" aria-hidden="true">Catch the</span> <span class="hero-line second-line" aria-hidden="true">memeows!</span></h1>
-      <p>Click or drag the knob to draw a capsule. <strong>Always free.</strong></p>
+      <p>Click or drag the knob to draw one capsule. <strong>Always free.</strong></p>
     </div>
     <div class="hero-actions">
       <button type="button" class="sound-toggle utility-button" id="sound-toggle" aria-pressed="true" aria-label="Sound effects on" title="Sound effects on"><span aria-hidden="true" id="sound-icon">♪</span></button>
