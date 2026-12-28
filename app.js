@@ -245,7 +245,7 @@ $("mobile-toggle").addEventListener("click",()=>{
  updateMobileToggle();
 });
 $("share-button").addEventListener("click",async()=>{
- const link=new URL(window.location.href);link.search="";link.hash="";
+ const link=new URL("https://softserif.github.io/MEMEOW-Gacha/");
  if(navigator.share){
   try{await navigator.share({title:"MEMEOW! Gacha",text:"Catch the memeows! Collect 60 famous internet cats.",url:link.href});return}
   catch(error){if(error.name==="AbortError")return}
