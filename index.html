@@ -6,18 +6,19 @@
 <meta name="description" content="Turn the knob, open a capsule and fill your Meowdex collection with 60 iconic internet cats. Always free.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&amp;family=Space+Grotesk:wght@400..700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&amp;display=swap">
 <link rel="stylesheet" href="style.css?v=8">
 <style>
-/* Newsreader + Space Grotesk typography — retain local fonts as resilient fallbacks. */
-:root{font-family:"Space Grotesk",Jost,Arial,sans-serif}
-h1,h2,.album-stamp strong,.question,.empty-state strong,.footer-mark,.counter strong{
-  font-family:Newsreader,Fraunces,Georgia,serif;font-optical-sizing:auto
+/* Space Grotesk throughout the interface, with local Jost as a fallback. */
+:root,h1,h2,.album-stamp strong,.question,.empty-state strong,.footer-mark,.counter strong,.cat-slot{
+  font-family:"Space Grotesk",Jost,Arial,sans-serif
 }
-h1,h2{letter-spacing:-.025em;font-weight:600}
-.hero h1{font-weight:650;letter-spacing:-.026em}
-#collection .collection-header h2{letter-spacing:-.026em}
-.cat-slot{font-family:"Space Grotesk",Jost,Arial,sans-serif}
+h1,h2{font-weight:700;letter-spacing:-.045em}
+.hero h1{font-weight:700;letter-spacing:-.05em}
+.hero .second-line{font-style:normal}
+#collection .collection-header h2{letter-spacing:-.04em}
+/* Knob-only play: retain legacy controls for the existing game-state logic. */
+#machine .controls{display:none!important}
 </style>
 </head>
 <body>
@@ -26,7 +27,7 @@ h1,h2{letter-spacing:-.025em;font-weight:600}
     <div class="hero-copy">
       <div class="eyebrow">MEMEOW! <span class="eyebrow-separator"></span> INTERNET CAT CAPSULE CLUB</div>
       <h1 id="page-title" aria-label="Catch the memeows!"><span class="hero-line first-line" aria-hidden="true">Catch the</span> <span class="hero-line second-line" aria-hidden="true">memeows!</span></h1>
-      <p>Turn the knob or draw a capsule. <strong>Always free.</strong></p>
+      <p>Click or drag the knob to draw a capsule. <strong>Always free.</strong></p>
     </div>
     <div class="hero-actions">
       <button type="button" class="sound-toggle utility-button" id="sound-toggle" aria-pressed="true" aria-label="Sound effects on" title="Sound effects on"><span aria-hidden="true" id="sound-icon">♪</span></button>
