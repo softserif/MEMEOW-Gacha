@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6edcf">
+<title>Memeow! Gacha — Internet Cat Capsule Club</title>
+<meta name="description" content="Discover and collect sixty iconic internet cat memes in a free capsule machine.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main>
+<section class="hero" aria-labelledby="page-title">
+  <div class="hero-copy"><div class="eyebrow"><span class="status-dot"></span> THE INTERNET CAT CAPSULE CLUB</div><h1 id="page-title" aria-label="Catch the memeows!"><span class="hero-line first-line" aria-hidden="true">Catch the</span><span class="hero-line second-line" aria-hidden="true">memeows!</span></h1><p>A little nostalgia. A lot of cats.<br class="desktop-break"> Turn the knob and discover 60 internet icons.</p></div>
+  <div class="hero-sticker" aria-hidden="true"><span>FREE</span><strong>∞</strong><span>PLAY</span></div>
+  <div class="hero-actions">
+    <button type="button" class="share-button" id="share-button"><span aria-hidden="true" class="share-symbol">↗</span> <span>Share with friends</span></button>
+    <button type="button" class="mobile-toggle" id="mobile-toggle" aria-controls="collection" aria-pressed="false">Collection 0/60</button>
+  </div>
+</section>
+<div class="game-layout">
+  <section id="machine" class="game-panel" aria-label="Capsule machine">
+    <div class="machine-stage" id="machine-stage">
+      <div class="studio-floor"></div>
+      <div class="photo-machine" id="machine-art">
+        <img class="machine-photo" src="assets/machine.png" alt="Realistic red enamel MEMEOW capsule vending machine filled with pastel capsules" fetchpriority="high" width="1024" height="1536">
+        <img class="photo-knob" src="assets/machine.png" alt="" aria-hidden="true" width="1024" height="1536">
+        <div class="glass-reflection" aria-hidden="true"></div>
+        <button type="button" class="machine-knob-hit" id="machine-knob" aria-label="Turn the machine knob and draw one capsule"></button>
+        <div class="machine-drop-ball glossy-ball" id="drop-ball" aria-hidden="true"><span class="shell-top"></span><span class="shell-bottom"></span></div>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="pull-row"><button type="button" class="pull-button" id="pull-one"><span>Turn &amp; pull</span><small>×1 CAPSULE</small><span class="button-sparkle">✧</span></button><button type="button" class="pull-button secondary-pull" id="pull-five"><span>Pull ×5</span><small>5 CAPSULES</small></button></div>
+    </div>
+  </section>
+  <section id="collection" class="collection-panel" aria-labelledby="collection-title">
+    <div class="collection-header">
+      <div><div class="eyebrow small">THE MEOWDEX</div><h2 id="collection-title">Your collection</h2></div>
+      <div class="counter"><strong id="unique-count">00</strong><span>/ 60</span></div>
+    </div>
+    <div class="progress-line"><div class="progress-track"><div id="progress-bar"></div></div><span id="progress-label">0%</span></div>
+    <div class="collection-tools">
+      <div class="tabs" role="group" aria-label="Filter collection"><button type="button" data-filter="all" class="tab active" aria-pressed="true">All</button><button type="button" data-filter="found" class="tab" aria-pressed="false">Found</button><button type="button" data-filter="missing" class="tab" aria-pressed="false">Missing</button></div>
+      <select id="category-filter" aria-label="Filter by category"><option value="all">All series</option></select>
+    </div>
+    <div class="odds-panel hidden" id="odds-panel" role="region" aria-label="Drop rates"><span><i class="rarity-dot common"></i>Common <b>48%</b></span><span><i class="rarity-dot rare"></i>Rare <b>32%</b></span><span><i class="rarity-dot epic"></i>Epic <b>15%</b></span><span><i class="rarity-dot legendary"></i>Legendary <b>5%</b></span></div>
+    <div class="collection-grid" id="collection-grid" aria-label="Collectible cats"></div>
+    <div class="collection-footer"><div class="collection-status"><span id="collection-summary">The mystery begins…</span><span id="draw-count">0 draws</span></div><div class="collection-settings"><button type="button" class="sound-toggle" id="sound-toggle" aria-pressed="true" aria-label="Sound effects on" title="Sound effects on"><span aria-hidden="true" id="sound-icon">♪</span></button><button class="text-button" id="odds-toggle" type="button" aria-expanded="false" aria-controls="odds-panel">Drop rates</button><button type="button" class="text-button" id="reset">Reset</button></div></div>
+  </section>
+</div>
+<footer><span class="footer-mark">✦ MEMEOW!</span><span>Unofficial fan-made cat meme archive · Images credited on each discovered card.</span><span>Made for fun. No real-money purchases.</span></footer>
+</main>
+<div class="modal-backdrop hidden" id="reveal-modal" role="dialog" aria-modal="true" aria-labelledby="reveal-title">
+ <div class="modal-card reveal-card" id="reveal-card">
+  <button class="close-btn" id="reveal-close" type="button" aria-label="Close draw results">×</button>
+  <div class="modal-eyebrow" id="reveal-progress">MYSTERY CAPSULE</div>
+  <div class="capsule-opening-stage" id="capsule-stage">
+    <div class="opening-glow" aria-hidden="true"></div>
+    <div class="capsule-shadow" aria-hidden="true"></div>
+    <button type="button" class="interactive-capsule" id="capsule-button" aria-label="Tap to open your mystery capsule">
+      <span class="glossy-ball capsule-open-ball" aria-hidden="true"><span class="shell-top"></span><span class="shell-bottom"></span></span>
+    </button>
+    <div class="capsule-confetti" id="capsule-confetti" aria-hidden="true"></div>
+    <div class="reveal-image-frame" id="reveal-image-frame" aria-hidden="true"><div class="card-rays"></div><img id="reveal-image" alt=""></div>
+  </div>
+  <div id="reveal-badge" class="rarity-pill hidden"></div>
+  <h2 id="reveal-title">Ready to open?</h2>
+  <p id="reveal-message">Tap the capsule to discover your cat.</p>
+  <a class="source-link hidden" id="reveal-source" href="#" target="_blank" rel="noopener noreferrer">View image source ↗</a>
+  <div class="reveal-actions"><button type="button" class="pull-button" id="reveal-next">Open capsule</button><button type="button" class="subtle-button" id="reveal-finish">Back to machine</button></div>
+ </div>
+</div>
+<div class="modal-backdrop hidden" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+ <div class="modal-card detail-card"><button class="close-btn" id="detail-close" type="button" aria-label="Close cat card">×</button><div class="modal-eyebrow">YOUR MEOWDEX</div>
+ <div class="detail-art"><img id="detail-image" alt=""></div><div id="detail-rarity" class="rarity-pill"></div><h2 id="detail-title"></h2><p id="detail-caption"></p><div class="detail-links"><a id="detail-source" class="source-link" target="_blank" rel="noopener noreferrer">Image source ↗</a><a id="detail-download" download class="source-link">Download image ↓</a></div><button type="button" class="pull-button" id="detail-done">Back to collection</button></div>
+</div>
+<div class="toast hidden" id="toast" role="status"></div>
+<script src="app.js" defer></script>
+</body></html>
