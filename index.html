@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fbedce">
 <title>MEMEOW! Gacha — Internet Cat Capsule Club</title>
-<meta name="description" content="Turn the knob, open a capsule and fill your sticker album with 60 iconic internet cats. Always free.">
-<link rel="stylesheet" href="style.css?v=6">
+<meta name="description" content="Turn the knob, open a capsule and fill your Meowdex collection with 60 iconic internet cats. Always free.">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <main id="game">
@@ -40,38 +40,23 @@
       </div>
     </section>
 
-    <aside class="album-preview" id="album-preview" aria-labelledby="album-preview-title">
-      <div class="album-book">
-        <div class="book-page">
-          <div class="book-top">
-            <div><p class="eyebrow small">STICKER ALBUM</p><h2 id="album-preview-title">The Meowdex</h2></div>
-            <div class="album-stamp" aria-label="Collection progress"><strong id="preview-count">0</strong><span> / 60</span></div>
-          </div>
-          <div class="progress-track preview-track" id="preview-progress-track" role="progressbar" aria-label="Sticker collection" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0"><div id="preview-progress"></div></div>
-          <div class="preview-label"><span id="recent-label">YOUR FIRST STICKERS</span><span id="preview-percent">0%</span></div>
-          <div class="preview-stickers" id="preview-stickers" aria-label="Recently discovered stickers"></div>
-          <p class="album-note" id="album-note">Your first sticker is waiting.</p>
-          <button type="button" class="album-open-button" id="open-album" aria-haspopup="dialog">Open sticker album <span aria-hidden="true">✦</span></button>
-        </div>
-      </div>
-      <p class="album-hint" id="album-hint">60 cats to discover. Collect at your own pace.</p>
-    </aside>
+    <div id="collection-dock" class="collection-dock"></div>
   </div>
 
-  <div class="mobile-dock"><button type="button" class="mobile-toggle" id="mobile-toggle" aria-haspopup="dialog"><span class="book-icon" aria-hidden="true"></span><span>Sticker album</span><strong id="mobile-count">0 / 60</strong></button></div>
+  <div class="mobile-dock"><button type="button" class="mobile-toggle" id="mobile-toggle" aria-haspopup="dialog"><span class="book-icon" aria-hidden="true"></span><span>Meowdex collection</span><strong id="mobile-count">0 / 60</strong></button></div>
   <footer><span class="footer-mark">MEMEOW!</span><span>Unofficial fan-made archive. Image credits on each discovered sticker.</span><span>No purchases · Just cats</span></footer>
 </main>
 
 <div class="modal-backdrop hidden" id="album-modal" role="dialog" aria-modal="true" aria-labelledby="collection-title">
-  <section id="collection" class="modal-card collection-panel">
+  <section id="collection" class="collection-panel" aria-labelledby="collection-title">
     <div class="collection-header">
-      <div><p class="eyebrow small">STICKER ALBUM</p><h2 id="collection-title">The Meowdex</h2></div>
+      <div><p class="eyebrow small">THE MEOWDEX</p><h2 id="collection-title">Your collection</h2></div>
       <div class="counter"><strong id="unique-count">00</strong><span> / 60</span></div>
-      <button class="close-btn album-close" id="album-close" type="button" aria-label="Close sticker album">×</button>
+      <button class="close-btn album-close" id="album-close" type="button" aria-label="Close Meowdex collection">×</button>
     </div>
     <div class="progress-line"><div class="progress-track" role="progressbar" aria-label="Collection progress" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0" id="album-progress-track"><div id="progress-bar"></div></div><span id="progress-label">0%</span></div>
     <div class="collection-tools">
-      <div class="tabs" role="group" aria-label="Filter album"><button type="button" data-filter="found" class="tab active" aria-pressed="true">Collected</button><button type="button" data-filter="all" class="tab" aria-pressed="false">All 60</button><button type="button" data-filter="missing" class="tab" aria-pressed="false">Missing</button></div>
+      <div class="tabs" role="group" aria-label="Filter collection"><button type="button" data-filter="all" class="tab active" aria-pressed="true">All</button><button type="button" data-filter="found" class="tab" aria-pressed="false">Found</button><button type="button" data-filter="missing" class="tab" aria-pressed="false">Missing</button></div>
       <select id="category-filter" aria-label="Filter by series"><option value="all">All series</option></select>
     </div>
     <div class="odds-panel hidden" id="odds-panel" role="region" aria-label="Drop rates"><span><i class="rarity-dot common"></i>Common <b>48%</b></span><span><i class="rarity-dot rare"></i>Rare <b>32%</b></span><span><i class="rarity-dot epic"></i>Epic <b>15%</b></span><span><i class="rarity-dot legendary"></i>Legendary <b>5%</b></span></div>
@@ -123,5 +108,5 @@
   </div>
 </div>
 <div class="toast hidden" id="toast" role="status"></div>
-<script src="app.js?v=6" defer></script>
+<script src="app.js?v=7" defer></script>
 </body></html>

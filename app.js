@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const rarityRates=[["Common",48],["Rare",32],["Epic",15],["Legendary",5]], stateKey="memeow-capsule-club-v1";
 const capsulePalettes=["#e7b658","#82bdab","#e9a6aa","#91bedc"];
 const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let cats=[],state={found:{},draws:0,pending:[],recent:[]},activeFilter="found",activeSeries="all",busy=true,revealQueue=[],revealIndex=0,revealPhase="idle",openingTimer=null,currentNew=false,batchNew=[],modalStack=[];
+let cats=[],state={found:{},draws:0,pending:[],recent:[]},activeFilter="all",activeSeries="all",busy=true,revealQueue=[],revealIndex=0,revealPhase="idle",openingTimer=null,currentNew=false,batchNew=[],modalStack=[];
 try{const old=JSON.parse(localStorage.getItem(stateKey)||"null");if(old&&old.found&&typeof old.found==="object"&&Number.isFinite(old.draws))state=old}catch{}
 if(!Array.isArray(state.pending))state.pending=[];
 if(!Array.isArray(state.recent))state.recent=Object.keys(state.found).reverse();
@@ -13,14 +13,11 @@ function foundCount(){return cats.filter(c=>state.found[c.id]>0).length}
 function showToast(message){const t=$("toast");t.textContent=message;t.classList.remove("hidden");clearTimeout(showToast.t);showToast.t=setTimeout(()=>t.classList.add("hidden"),3200)}
 function updateStats(){
  const n=foundCount(),total=cats.length||60,p=Math.round(n/total*100);
- $("unique-count").textContent=String(n).padStart(2,"0");$("preview-count").textContent=n;$("mobile-count").textContent=n+" / "+total;
- for(const id of ["progress-bar","preview-progress"])$(id).style.width=p+"%";
- for(const id of ["album-progress-track","preview-progress-track"])$(id).setAttribute("aria-valuenow",n);
- $("progress-label").textContent=p+"%";$("preview-percent").textContent=p+"%";
+ $("unique-count").textContent=String(n).padStart(2,"0");$("mobile-count").textContent=n+" / "+total;
+ $("progress-bar").style.width=p+"%";$("album-progress-track").setAttribute("aria-valuenow",n);
+ $("progress-label").textContent=p+"%";
  $("draw-count").textContent=state.draws+" "+(state.draws===1?"draw":"draws");
  $("collection-summary").textContent=n===total?"You caught them all! ✦":n===0?"The mystery begins…":(total-n)+" mysteries left";
- $("recent-label").textContent=n?"RECENT DISCOVERIES":"YOUR FIRST STICKERS";
- $("album-note").textContent=n===total?"The whole collection is yours!":n===0?"Your first sticker is waiting.":n===1?"One sticker down, "+(total-n)+" to discover.":(total-n)+" more cats to discover.";
 }
 function sticker(c,interactive=true,preview=false){
  const count=c?state.found[c.id]||0:0,slot=document.createElement(count&&interactive?"button":"div");
@@ -39,21 +36,23 @@ function sticker(c,interactive=true,preview=false){
  }
  return slot;
 }
-function renderPreview(){
- const host=$("preview-stickers");host.replaceChildren();
- const recent=[...new Set([...state.recent,...Object.keys(state.found)])].map(id=>cats.find(c=>c.id===id&&state.found[id]>0)).filter(Boolean).slice(0,3);
- for(let i=0;i<3;i++)host.append(sticker(recent[i],true,true));
+function collectionCard(c){
+ const slot=sticker(c);
+ if(state.found[c.id]){
+  const rarity=document.createElement("span");rarity.className="slot-rarity "+rarityClass(c.rarity);rarity.setAttribute("aria-hidden","true");slot.append(rarity);
+ }
+ return slot;
 }
 function renderCollection(){
  const grid=$("collection-grid");grid.replaceChildren();
  const list=cats.filter(c=>(activeSeries==="all"||c.category===activeSeries)&&(activeFilter==="all"||(activeFilter==="found"?!!state.found[c.id]:!state.found[c.id])));
  if(!list.length){const empty=document.createElement("div");empty.className="empty-state";empty.innerHTML='<span class="question" aria-hidden="true">?</span><strong>'+ (activeFilter==="found"?"No stickers here yet":"Nothing more here")+'</strong><span>'+ (activeFilter==="found"?"Discover a cat to peel your first sticker.":"Try another series or filter.")+'</span>';
- if(activeFilter==="found"&&foundCount()===0){const b=document.createElement("button");b.type="button";b.className="album-open-button";b.textContent="Back to the machine";b.addEventListener("click",()=>closeModal($("album-modal")));empty.append(b)}grid.append(empty);return}
- for(const c of list)grid.append(sticker(c));
+ if(activeFilter==="found"&&foundCount()===0&&mobileLayout.matches){const b=document.createElement("button");b.type="button";b.className="album-open-button";b.textContent="Back to the machine";b.addEventListener("click",()=>closeModal($("album-modal")));empty.append(b)}grid.append(empty);return}
+ for(const c of list)grid.append(collectionCard(c));
 }
 function setFilter(f){activeFilter=f;document.querySelectorAll(".tab").forEach(b=>{const is=b.dataset.filter===f;b.classList.toggle("active",is);b.setAttribute("aria-pressed",String(is))});renderCollection();$("collection-grid").scrollTop=0}
 function weightedPick(){let r=Math.random()*100,chosen="Legendary";for(const [rarity,chance] of rarityRates){r-=chance;if(r<0){chosen=rarity;break}}const pool=cats.filter(c=>c.rarity===chosen);return pool[Math.floor(Math.random()*pool.length)]}
-function updateAll(){updateStats();renderPreview();if(!$("album-modal").classList.contains("hidden"))renderCollection();syncControls()}
+function updateAll(){updateStats();renderCollection();syncControls()}
 function syncControls(){const pending=state.pending.length;$("pull-one").disabled=busy;$("pull-five").disabled=busy||pending>0;$("machine-knob").disabled=busy;$("pull-one").querySelector("span:first-child").textContent=pending?"Resume":"Draw 1";$("pull-one").querySelector("small").textContent=pending?pending+" SEALED CAPSULE"+(pending===1?"":"S"):"1 CAPSULE · FREE";$("machine-knob").setAttribute("aria-label",pending?"Resume opening sealed capsules":"Turn the machine knob and draw one capsule")}
 function setBusy(v){busy=v;syncControls()}
 function openModal(el){
@@ -63,11 +62,19 @@ function openModal(el){
  modalStack.push({el,previous});$("game").inert=true;el.classList.remove("hidden");el.inert=false;el.removeAttribute("aria-hidden");document.body.style.overflow="hidden";el.querySelector(".close-btn")?.focus();
 }
 function closeModal(el){
- const top=modalStack.at(-1);if(!top||top.el!==el)return;modalStack.pop();el.classList.add("hidden");
+ const top=modalStack.at(-1);if(!top||top.el!==el)return;modalStack.pop();el.classList.add("hidden");if(el.id==="album-modal")layoutCollection();
  const next=modalStack.at(-1)?.el;if(next){next.inert=false;next.removeAttribute("aria-hidden")}else{$("game").inert=false;document.body.style.overflow=""}
  if(top.previous?.isConnected&&!top.previous.disabled&&top.previous.getClientRects().length)top.previous.focus();else (next?.querySelector(".close-btn")||$("pull-one")).focus();
 }
-function openAlbum(){activeSeries="all";$("category-filter").value="all";setFilter("found");openModal($("album-modal"))}
+const mobileLayout=matchMedia("(max-width: 760px)");
+function layoutCollection(){
+ const panel=$("collection"),album=$("album-modal");
+ if(!album.classList.contains("hidden"))return;
+ const home=mobileLayout.matches?album:$("collection-dock");
+ if(panel.parentElement!==home)home.append(panel);
+}
+mobileLayout.addEventListener("change",()=>{layoutCollection();if(cats.length)renderCollection()});
+function openAlbum(){layoutCollection();if(!mobileLayout.matches)return;openModal($("album-modal"))}
 function draw(count,angle=0){
  if(busy||!cats.length||modalStack.length)return;if(state.pending.length){startOpening();return}setBusy(true);
  for(let i=0;i<count;i++){const cat=weightedPick(),tone=capsulePalettes[Math.floor(Math.random()*capsulePalettes.length)];state.pending.push({id:cat.id,tone});state.draws++}
@@ -92,15 +99,17 @@ function openCapsule(){
   currentNew=commitFound(c);state.pending.shift();save();updateAll();revealPhase="opened";stage.classList.remove("opening");stage.classList.add("opened");
   $("reveal-progress").textContent=revealQueue.length>1?"CAPSULE "+(revealIndex+1)+" / "+revealQueue.length:currentNew?"NEW STICKER!":"CAPSULE OPENED!";
   const badge=$("reveal-badge");badge.className="rarity-pill "+rarity;badge.textContent=(rarity==="legendary"?"✦ ":"")+c.rarity;
-  $("reveal-title").textContent=c.name;$("reveal-message").textContent=currentNew?"New discovery! Your album just got cuter.":"You already have this cat! "+state.found[c.id]+" copies collected.";
+  $("reveal-title").textContent=c.name;$("reveal-message").textContent=currentNew?"New discovery! Your Meowdex just got cuter.":"You already have this cat! "+state.found[c.id]+" copies collected.";
   const source=$("reveal-source");source.href=c.source;source.classList.toggle("hidden",!c.source);const next=$("reveal-next");next.disabled=false;next.textContent=state.pending.length?"Next capsule":currentNew?"Stick in album":"Back to machine";
   $("reveal-all").classList.toggle("hidden",state.pending.length<2);$("reveal-all").textContent="Open all "+state.pending.length+" remaining";$("reveal-finish").classList.toggle("hidden",!state.pending.length);next.focus()
  },reduceMotion?20:1080)
 }
 function buildParticles(rarity){const host=$("capsule-confetti");host.replaceChildren();const palettes={common:["#93b49b","#edc76d"],rare:["#82b5ea","#f8faff","#6f94b9"],epic:["#da9ce4","#f2bcad","#a18bda"],legendary:["#d99b37","#ffe79d","#fffaf0"]};const total={common:8,rare:15,epic:20,legendary:28}[rarity]||8;for(let i=0;i<total;i++){const p=document.createElement("i"),angle=i*Math.PI*2/total;p.style.setProperty("--dx",Math.cos(angle)*(95+i%3*20)+"px");p.style.setProperty("--dy",Math.sin(angle)*(87+i%4*12)+"px");p.style.setProperty("--spin",(i*57)+"deg");p.style.setProperty("--particle",palettes[rarity][i%palettes[rarity].length]);p.style.setProperty("--delay",(i%3)*.035+"s");host.append(p)}}
 function flySticker(c,origin,done){
- const target=[...$("preview-stickers").children].find(el=>el.dataset.id===c.id);
- const dest=target?.getClientRects().length?target:$("open-album").getClientRects().length?$("open-album"):$("mobile-toggle");
+ const target=[...$("collection-grid").children].find(el=>el.dataset.id===c.id);
+ const grid=$("collection-grid").getBoundingClientRect(),box=target?.getBoundingClientRect();
+ const targetVisible=box&&box.width>0&&box.top>=grid.top&&box.bottom<=grid.bottom;
+ const dest=mobileLayout.matches?$("mobile-toggle"):targetVisible?target:$("unique-count");
  if(reduceMotion||!origin||!origin.getClientRects().length||!dest.getClientRects().length||!Element.prototype.animate){done();return}
  revealPhase="traveling";for(const id of ["reveal-next","reveal-all","reveal-finish","reveal-close"])$(id).disabled=true;
  const a=origin.getBoundingClientRect(),b=dest.getBoundingClientRect(),img=document.createElement("img");img.src=c.file;img.alt="";img.className="flying-sticker";img.style.cssText="left:"+a.left+"px;top:"+a.top+"px;width:"+a.width+"px;height:"+a.height+"px";document.body.append(img);
@@ -121,7 +130,7 @@ function openRemaining(){
  for(const p of state.pending){const cat=cats.find(c=>c.id===p.id);if(cat)batchNew.push({cat,isNew:commitFound(cat)})}
  state.pending=[];save();updateAll();
  for(let i=0;i<batchNew.length;i++){const {cat,isNew}=batchNew[i],card=sticker(cat,false,true);card.style.setProperty("--delay",i*.065+"s");if(isNew){const chip=document.createElement("span");chip.className="new-chip";chip.textContent="NEW";card.querySelector(".sticker-art").append(chip)}host.append(card)}
- revealPhase="batch";$("capsule-stage").classList.add("hidden");host.classList.remove("hidden");$("reveal-card").dataset.rarity="sealed";$("reveal-progress").textContent="CAPSULE HAUL";$("reveal-badge").className="rarity-pill hidden";$("reveal-title").textContent=batchNew.length+" cats, unboxed!";const n=batchNew.filter(x=>x.isNew).length;$("reveal-message").textContent=n?n+" new sticker"+(n===1?"":"s")+" added to your album.":"All duplicates — your next discovery awaits!";$("reveal-source").classList.add("hidden");$("reveal-all").classList.add("hidden");$("reveal-finish").classList.add("hidden");$("reveal-next").textContent="Stick in album";$("reveal-next").disabled=false;playCapsulePop(batchNew.some(x=>x.cat.rarity==="Legendary"));$("reveal-next").focus()
+ revealPhase="batch";$("capsule-stage").classList.add("hidden");host.classList.remove("hidden");$("reveal-card").dataset.rarity="sealed";$("reveal-progress").textContent="CAPSULE HAUL";$("reveal-badge").className="rarity-pill hidden";$("reveal-title").textContent=batchNew.length+" cats, unboxed!";const n=batchNew.filter(x=>x.isNew).length;$("reveal-message").textContent=n?n+" new sticker"+(n===1?"":"s")+" added to your Meowdex.":"All duplicates — your next discovery awaits!";$("reveal-source").classList.add("hidden");$("reveal-all").classList.add("hidden");$("reveal-finish").classList.add("hidden");$("reveal-next").textContent="Stick in album";$("reveal-next").disabled=false;playCapsulePop(batchNew.some(x=>x.cat.rarity==="Legendary"));$("reveal-next").focus()
 }
 function finishReveal(force=false){if(revealPhase==="traveling"&&!force)return;clearTimeout(openingTimer);revealPhase="idle";closeModal($("reveal-modal"));revealQueue=[];syncControls();if(state.pending.length)showToast(state.pending.length+" sealed capsule"+(state.pending.length===1?" is":"s are")+" waiting.")}
 // Short, non-musical mechanical clicks and plastic pop sounds; never auto-play.
@@ -163,7 +172,7 @@ function openDetail(c){
  openModal($("detail-modal"));
 }
 async function init(){try{const response=await fetch("assets/cats.json");if(!response.ok)throw Error("Data unavailable");cats=await response.json();for(const group of [...new Set(cats.map(c=>c.category))]){const option=document.createElement("option");option.value=group;option.textContent=group;$("category-filter").append(option)}state.pending=state.pending.filter(p=>cats.some(c=>c.id===p.id));save();updateAll();setBusy(false)}catch(err){setBusy(true);$("collection-grid").textContent="Couldn't load your collection. Refresh to try again.";showToast("Could not load the cats. Please refresh.");console.error(err)}}
-setBusy(true);renderPreview();init();
+layoutCollection();setBusy(true);init();
 $("pull-one").addEventListener("click",()=>draw(1));$("pull-five").addEventListener("click",()=>draw(5));
 const knob=$("machine-knob"),art=$("machine-art");let drag=null,suppressClickUntil=0;
 knob.addEventListener("pointerdown",e=>{if(busy||e.button!==0)return;const b=knob.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;drag={id:e.pointerId,x:e.clientX,y:e.clientY,cx,cy,last:Math.atan2(e.clientY-cy,e.clientX-cx),angle:0,distance:0,near:Math.hypot(e.clientX-cx,e.clientY-cy)<b.width*.16,tick:0};knob.setPointerCapture(e.pointerId)});
@@ -171,14 +180,14 @@ knob.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;c
 function endDrag(e,cancel=false){if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(knob.hasPointerCapture(e.pointerId))knob.releasePointerCapture(e.pointerId);art.classList.remove("turning");if(d.distance>5||cancel)suppressClickUntil=performance.now()+550;if(!cancel&&(Math.abs(d.angle)>43||d.distance>28)){draw(1,d.angle);return}art.style.setProperty("--knob-angle","0deg")}
 knob.addEventListener("pointerup",e=>endDrag(e));knob.addEventListener("pointercancel",e=>endDrag(e,true));knob.addEventListener("lostpointercapture",e=>endDrag(e,true));knob.addEventListener("click",e=>{if(e.detail>0&&performance.now()<suppressClickUntil)return;draw(1)});
 $("sound-toggle").addEventListener("click",()=>{soundOn=!soundOn;try{localStorage.setItem("memeow-sound",soundOn?"on":"off")}catch{}syncSound();if(soundOn){const ctx=audioReady();if(ctx)shortNoise(ctx,ctx.currentTime+.02,.05,2400,.06)}});syncSound();
-$("open-album").addEventListener("click",openAlbum);$("mobile-toggle").addEventListener("click",openAlbum);$("album-close").addEventListener("click",()=>closeModal($("album-modal")));
+$("mobile-toggle").addEventListener("click",openAlbum);$("album-close").addEventListener("click",()=>closeModal($("album-modal")));
 $("reveal-next").addEventListener("click",advanceReveal);$("capsule-button").addEventListener("click",openCapsule);$("reveal-all").addEventListener("click",openRemaining);$("reveal-close").addEventListener("click",()=>finishReveal());$("reveal-finish").addEventListener("click",()=>finishReveal());
 $("detail-close").addEventListener("click",()=>closeModal($("detail-modal")));$("detail-done").addEventListener("click",()=>closeModal($("detail-modal")));
 for(const modal of [$("reveal-modal"),$("detail-modal"),$("album-modal")])modal.addEventListener("click",e=>{if(e.target===modal){if(modal.id==="reveal-modal")finishReveal();else closeModal(modal)}});
 document.addEventListener("keydown",e=>{const visible=modalStack.at(-1)?.el;if(!visible)return;if(e.key==="Escape"){e.preventDefault();if(visible.id==="reveal-modal")finishReveal();else closeModal(visible)}if(e.key==="Tab"){const items=[...visible.querySelectorAll("button,a[href],select")].filter(el=>!el.disabled&&el.getClientRects().length&&getComputedStyle(el).visibility!=="hidden"),first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}});
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setFilter(b.dataset.filter)));
 $("category-filter").addEventListener("change",e=>{activeSeries=e.target.value;renderCollection();$("collection-grid").scrollTop=0});
-$("reset").addEventListener("click",()=>{if(!state.draws){showToast("Nothing to reset yet.");return}if(confirm("Reset all collected cats and draw history?")){state={found:{},draws:0,pending:[],recent:[]};save();activeSeries="all";$("category-filter").value="all";setFilter("found");updateAll();showToast("A fresh start!")}});
+$("reset").addEventListener("click",()=>{if(!state.draws){showToast("Nothing to reset yet.");return}if(confirm("Reset all collected cats and draw history?")){state={found:{},draws:0,pending:[],recent:[]};save();activeSeries="all";$("category-filter").value="all";setFilter("all");updateAll();showToast("A fresh start!")}});
 $("odds-toggle").addEventListener("click",()=>{const open=$("odds-panel").classList.toggle("hidden")===false;$("odds-toggle").setAttribute("aria-expanded",String(open))});
 // The pointer illuminates the paper backdrop and gives nearby headline letters a small lift.
 const heading=$("page-title"), liveLetters=[];
