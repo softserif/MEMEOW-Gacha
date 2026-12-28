@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&amp;display=swap">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 <style>
 /* Space Grotesk throughout the interface, with local Jost as a fallback. */
 :root,h1,h2,.album-stamp strong,.question,.empty-state strong,.footer-mark,.counter strong,.cat-slot{
@@ -29,9 +29,9 @@ h1,h2{font-weight:600;letter-spacing:-.025em}
 <main id="game">
   <header class="hero" aria-labelledby="page-title">
     <div class="hero-copy">
-      <div class="eyebrow"><span class="brand-wordmark">MEMEOW!</span><span class="eyebrow-separator" aria-hidden="true"></span><span>Internet cat capsule club</span></div>
-      <h1 id="page-title" aria-label="Catch the memeows"><span class="hero-line first-line" aria-hidden="true">Catch the</span> <span class="hero-line second-line" aria-hidden="true">memeows</span></h1>
-      <p>Click or drag the knob to collect all 60 internet cats. <strong>Always free.</strong></p>
+      <div class="eyebrow"><h1 class="brand-wordmark" id="page-title">MEMEOW!</h1><span class="eyebrow-separator" aria-hidden="true"></span><span>Internet cat capsule club</span></div>
+      <p class="hero-tagline"><span class="hero-line first-line">Catch the</span> <span class="hero-line second-line">memeows</span></p>
+      <p id="machine-hint" role="status" aria-live="polite">Click or drag the knob to collect all 60 internet cats. <strong>Always free.</strong></p>
     </div>
     <div class="hero-actions">
       <button type="button" class="sound-toggle utility-button" id="sound-toggle" aria-pressed="true" aria-label="Sound effects on" title="Sound effects on"><svg class="ui-icon" id="sound-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><g class="sound-waves"><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></g><g class="sound-muted"><path d="m16 9 6 6m0-6-6 6"/></g></svg></button>
@@ -40,7 +40,7 @@ h1,h2{font-weight:600;letter-spacing:-.025em}
   </header>
 
   <div class="game-layout">
-    <section id="machine" class="game-panel" aria-label="Capsule machine">
+    <section id="machine" class="game-panel" aria-label="Capsule machine" aria-busy="true">
       <div class="machine-stage" id="machine-stage">
         <div class="studio-floor"></div>
         <div class="photo-machine" id="machine-art">
@@ -52,14 +52,14 @@ h1,h2{font-weight:600;letter-spacing:-.025em}
             <div class="knob-handle"><img class="photo-knob" src="assets/machine.png" alt="" width="1024" height="1536"></div>
           </div>
           <div class="glass-reflection" aria-hidden="true"></div>
-          <button type="button" class="machine-knob-hit" id="machine-knob" aria-label="Turn the machine knob and draw one capsule" title="Click or drag to turn the knob"></button>
+          <button type="button" class="machine-knob-hit" id="machine-knob" aria-describedby="machine-hint" aria-label="Turn the machine knob and draw one capsule" title="Click or drag to turn the knob"></button>
           <div class="capsule-chute" aria-hidden="true"><div class="chute-contact-shadow"></div><div class="machine-drop-ball glossy-ball" id="drop-ball"><span class="shell-top"></span><span class="shell-bottom"></span></div></div>
         </div>
       </div>
       <div class="controls">
         <div class="pull-row">
           <button type="button" class="pull-button" id="pull-one"><span>Draw 1</span><small>1 CAPSULE · FREE</small><span class="button-sparkle" aria-hidden="true">✧</span></button>
-          <button type="button" class="pull-button secondary-pull" id="pull-five"><span>Draw 5</span><small>5 CAPSULES · FREE</small></button>
+          <button type="button" class="pull-button secondary-pull" id="pull-five" aria-label="Draw five capsules"><span>Draw 5</span><small>5 CAPSULES · FREE</small></button>
         </div>
       </div>
     </section>
@@ -84,9 +84,9 @@ h1,h2{font-weight:600;letter-spacing:-.025em}
       <select id="category-filter" aria-label="Filter by series"><option value="all">All series</option></select>
     </div>
     <div class="odds-panel hidden" id="odds-panel" role="region" aria-label="Drop rates"><span><i class="rarity-dot common"></i>Common <b>48%</b></span><span><i class="rarity-dot rare"></i>Rare <b>32%</b></span><span><i class="rarity-dot epic"></i>Epic <b>15%</b></span><span><i class="rarity-dot legendary"></i>Legendary <b>5%</b></span></div>
-    <div class="collection-grid" id="collection-grid" aria-label="Collectible cats"></div>
+    <div class="collection-grid" id="collection-grid" aria-label="Collectible cats" aria-busy="true"><div class="empty-state collection-loading" role="status"><strong>Loading Meowdex…</strong><span>Getting your collection ready.</span></div></div>
     <div class="collection-footer">
-      <div class="collection-status"><span id="collection-summary">60 cats to discover</span><span id="draw-count">0 draws</span></div>
+      <div class="collection-status"><span id="collection-summary" role="status" aria-live="polite">60 cats to discover</span><span id="draw-count">0 draws</span></div>
       <div class="collection-settings"><button class="text-button" id="odds-toggle" type="button" aria-expanded="false" aria-controls="odds-panel">Drop rates</button><button type="button" class="text-button" id="reset">Reset</button></div>
     </div>
     <p class="album-credit">Unofficial fan-made archive · Each collected sticker includes its original image source.</p>
@@ -109,7 +109,7 @@ h1,h2{font-weight:600;letter-spacing:-.025em}
     <div class="batch-grid hidden" id="batch-grid" aria-label="Your new stickers"></div>
     <div id="reveal-badge" class="rarity-pill hidden"></div>
     <div class="reveal-copy" aria-live="polite" aria-atomic="true">
-      <h2 id="reveal-title">Ready to open?</h2>
+      <h2 id="reveal-title" tabindex="-1">Ready to open?</h2>
       <p id="reveal-message">Tap the capsule to discover your cat.</p>
     </div>
     <a class="source-link hidden" id="reveal-source" href="#" target="_blank" rel="noopener noreferrer">View image source</a>
@@ -131,7 +131,7 @@ h1,h2{font-weight:600;letter-spacing:-.025em}
     <button type="button" class="pull-button" id="detail-done">Back to collection</button>
   </div>
 </div>
-<div class="toast hidden" id="toast" role="status"></div>
-<script src="app.js?v=14" defer></script>
-<script src="club.js?v=14" defer></script>
+<div class="toast hidden" id="toast" aria-hidden="true"></div><div class="sr-only" id="notification-status" role="status" aria-live="polite" aria-atomic="true"></div>
+<script src="app.js?v=15" defer></script>
+<script src="club.js?v=15" defer></script>
 </body></html>

@@ -170,14 +170,20 @@
  function saveCard(c,blob){const a=el("a");a.href=URL.createObjectURL(blob);a.download="MEMEOW-"+c.id+".png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
  function cardActions(c){
   const row=el("div","club-share");let ready=null,promise=null;
-  const prepare=()=>promise||(promise=cardBlob(c).then(b=>(ready=b)).catch(()=>null));
+  const prepare=()=>promise||(promise=cardBlob(c).then(b=>(ready=b)).catch(()=>{promise=null;return null}));
   prepare();
   const share=button("","Share card",async()=>{
    const url=cardLink(c),payload={title:"MEMEOW! • "+c.name,text:"I discovered "+c.name+" ("+c.rarity+")! "+foundCount()+"/"+cats.length+" in my Meowdex.",url};
-   try{if(navigator.share){const file=ready&&new File([ready],"MEMEOW-"+c.id+".png",{type:"image/png"});if(file&&navigator.canShare?.({files:[file]})){await navigator.share({...payload,files:[file]});return}await navigator.share(payload);return}if(navigator.clipboard){await navigator.clipboard.writeText(url);showToast("Collectible link copied!");return}}catch(e){if(e.name==="AbortError")return}
-   const b=await prepare();if(b){saveCard(c,b);showToast("Card saved — ready to share.")}else showToast("Could not share. Try again.");
+   try{
+    if(navigator.share){const file=ready&&new File([ready],"MEMEOW-"+c.id+".png",{type:"image/png"});if(file&&navigator.canShare?.({files:[file]})){await navigator.share({...payload,files:[file]});return}await navigator.share(payload);return}
+   }catch(e){if(e.name==="AbortError")return}
+   await copyShareLink(url,"Collectible link copied!");
   });
-  const download=button("","Save PNG",async()=>{const b=ready||await prepare();if(b){saveCard(c,b);showToast("Collectible card saved.")}else showToast("Could not create the card.")});
+  const download=button("","Save PNG",async()=>{
+   if(download.disabled)return;download.disabled=true;download.setAttribute("aria-busy","true");download.textContent="Saving…";
+   try{const b=ready||await prepare();if(b){saveCard(c,b);showToast("Collectible card saved.")}else showToast("Could not create the card. Try again.")}
+   finally{download.disabled=false;download.removeAttribute("aria-busy");download.textContent="Save PNG"}
+  });
   row.append(share,download);return row;
  }
  let revealExtras=null;
