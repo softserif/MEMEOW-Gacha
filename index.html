@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fbedce">
 <title>MEMEOW! Gacha — Internet Cat Capsule Club</title>
 <meta name="description" content="Turn the knob, open a capsule and fill your Meowdex collection with 60 iconic internet cats. Always free.">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <main id="game">
@@ -26,10 +26,15 @@
         <div class="studio-floor"></div>
         <div class="photo-machine" id="machine-art">
           <img class="machine-photo" src="assets/machine.png" alt="Red enamel MEMEOW capsule vending machine filled with pastel capsules" fetchpriority="high" width="1024" height="1536">
-          <img class="photo-knob" src="assets/machine.png" alt="" aria-hidden="true" width="1024" height="1536">
+          <img class="capsule-agitator" src="assets/machine.png" alt="" aria-hidden="true" width="1024" height="1536">
+          <div class="knob-mechanism" aria-hidden="true">
+            <div class="knob-plate"></div>
+            <div class="knob-screw knob-screw-top"></div><div class="knob-screw knob-screw-bottom"></div>
+            <div class="knob-handle"><img class="photo-knob" src="assets/machine.png" alt="" width="1024" height="1536"></div>
+          </div>
           <div class="glass-reflection" aria-hidden="true"></div>
           <button type="button" class="machine-knob-hit" id="machine-knob" aria-label="Turn the machine knob and draw one capsule" title="Click or drag to turn the knob"></button>
-          <div class="machine-drop-ball glossy-ball" id="drop-ball" aria-hidden="true"><span class="shell-top"></span><span class="shell-bottom"></span></div>
+          <div class="capsule-chute" aria-hidden="true"><div class="chute-contact-shadow"></div><div class="machine-drop-ball glossy-ball" id="drop-ball"><span class="shell-top"></span><span class="shell-bottom"></span></div></div>
         </div>
       </div>
       <div class="controls">
@@ -108,5 +113,5 @@
   </div>
 </div>
 <div class="toast hidden" id="toast" role="status"></div>
-<script src="app.js?v=7" defer></script>
+<script src="app.js?v=8" defer></script>
 </body></html>

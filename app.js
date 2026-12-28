@@ -75,11 +75,32 @@ function layoutCollection(){
 }
 mobileLayout.addEventListener("change",()=>{layoutCollection();if(cats.length)renderCollection()});
 function openAlbum(){layoutCollection();if(!mobileLayout.matches)return;openModal($("album-modal"))}
+// Each turn advances the mechanical ratchet, releases one capsule, and then comes to rest.
+function runMechanicalDraw(batch,startAngle,finish){
+ const machine=$("machine-art");
+ if(reduceMotion){setTimeout(finish,20);return}
+ const cycles=batch.map((p,i)=>{
+  const last=i===batch.length-1,rapid=batch.length>1&&!last;
+  return {tone:p.tone,angle:i===0?startAngle:0,turn:rapid?455:960,dropDelay:rapid?335:715,drop:rapid?365:785,hold:rapid?35:190,last};
+ });
+ machine.classList.add("dispensing");
+ function cycle(i){
+  const c=cycles[i],start=c.angle,end=start<0?-360:360,travel=end-start;
+  machine.classList.remove("turn-cycle","batch-intermediate");machine.style.setProperty("--capsule-tone",c.tone);machine.style.setProperty("--knob-angle",start+"deg");
+  const steps={pre:start-Math.sign(travel)*Math.min(3,Math.abs(travel)*.025),a:start+travel*.19,b:start+travel*.42,c:start+travel*.65,d:start+travel*.88,over:end+Math.sign(travel)*3,end};
+  for(const [key,deg] of Object.entries(steps))machine.style.setProperty("--ratchet-"+key,deg+"deg");
+  machine.style.setProperty("--turn-ms",c.turn+"ms");machine.style.setProperty("--drop-delay",c.dropDelay+"ms");machine.style.setProperty("--drop-ms",c.drop+"ms");
+  if(!c.last)machine.classList.add("batch-intermediate");
+  void machine.offsetWidth;machine.classList.add("turn-cycle");playMachineSound(c);
+  setTimeout(()=>{machine.classList.remove("turn-cycle","batch-intermediate");if(i+1<cycles.length)cycle(i+1);else{machine.classList.remove("dispensing");machine.style.setProperty("--knob-angle","0deg");finish()}},Math.max(c.turn,c.dropDelay+c.drop)+c.hold);
+ }
+ cycle(0);
+}
 function draw(count,angle=0){
  if(busy||!cats.length||modalStack.length)return;if(state.pending.length){startOpening();return}setBusy(true);
  for(let i=0;i<count;i++){const cat=weightedPick(),tone=capsulePalettes[Math.floor(Math.random()*capsulePalettes.length)];state.pending.push({id:cat.id,tone});state.draws++}
- save();updateStats();const art=$("machine-art");art.style.setProperty("--capsule-tone",state.pending[0].tone);art.style.setProperty("--knob-angle",angle+"deg");art.classList.remove("dispensing","turning");void art.offsetWidth;art.classList.add("dispensing");playMachineSound();
- setTimeout(()=>{art.classList.remove("dispensing");art.style.setProperty("--knob-angle","0deg");setBusy(false);startOpening()},reduceMotion?20:1770)
+ save();updateStats();const machine=$("machine-art");machine.style.setProperty("--knob-angle",angle+"deg");
+ machine.classList.remove("turning","returning");runMechanicalDraw(state.pending.slice(),angle,()=>{setBusy(false);startOpening()});
 }
 function startOpening(){revealQueue=state.pending.map(p=>({cat:cats.find(c=>c.id===p.id),tone:p.tone})).filter(p=>p.cat);if(!revealQueue.length)return;revealIndex=0;batchNew=[];showReveal();openModal($("reveal-modal"));$("reveal-next").focus()}
 function showReveal(){
@@ -153,10 +174,18 @@ function thunk(ctx,at,volume){
  gain.gain.setValueAtTime(.001,at);gain.gain.exponentialRampToValueAtTime(volume,at+.009);gain.gain.exponentialRampToValueAtTime(.001,at+.11);
  osc.connect(gain).connect(ctx.destination);osc.start(at);osc.stop(at+.12);
 }
-function playMachineSound(){
- const ctx=audioReady();if(!ctx)return;const base=ctx.currentTime+.035;
- for(let i=0;i<7;i++)shortNoise(ctx,base+i*.087,.055,2100+i*90,.07);
- shortNoise(ctx,base+.76,.18,900,.10,"lowpass");thunk(ctx,base+.91,.12);shortNoise(ctx,base+1.03,.065,3200,.06);thunk(ctx,base+1.22,.065);
+function playMachineSound(cycle){
+ const ctx=audioReady();if(!ctx)return;const base=ctx.currentTime+.018,turn=cycle.turn/1000,drop=cycle.dropDelay/1000,duration=cycle.drop/1000;
+ // Short, dry metal pawl clicks, a latch release, then a plastic-on-metal bounce.
+ for(const [i,phase] of [.13,.34,.55,.76,.9].entries()){
+  shortNoise(ctx,base+turn*phase,.03,2200+i*160,.042+i*.004);
+  shortNoise(ctx,base+turn*phase+.003,.022,650+i*80,.028,"bandpass");
+ }
+ shortNoise(ctx,base+turn*.88,.055,1150,.062);
+ shortNoise(ctx,base+drop+.015,.11,950,.065,"lowpass");
+ thunk(ctx,base+drop+duration*.55,.10);
+ shortNoise(ctx,base+drop+duration*.67,.035,2700,.038);
+ thunk(ctx,base+drop+duration*.81,.043);
 }
 function playCapsulePop(rare){
  const ctx=audioReady();if(!ctx)return;const base=ctx.currentTime+.02;
@@ -175,9 +204,11 @@ async function init(){try{const response=await fetch("assets/cats.json");if(!res
 layoutCollection();setBusy(true);init();
 $("pull-one").addEventListener("click",()=>draw(1));$("pull-five").addEventListener("click",()=>draw(5));
 const knob=$("machine-knob"),art=$("machine-art");let drag=null,suppressClickUntil=0;
-knob.addEventListener("pointerdown",e=>{if(busy||e.button!==0)return;const b=knob.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;drag={id:e.pointerId,x:e.clientX,y:e.clientY,cx,cy,last:Math.atan2(e.clientY-cy,e.clientX-cx),angle:0,distance:0,near:Math.hypot(e.clientX-cx,e.clientY-cy)<b.width*.16,tick:0};knob.setPointerCapture(e.pointerId)});
+knob.addEventListener("pointerdown",e=>{if(busy||e.button!==0)return;art.classList.remove("returning");const b=knob.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;drag={id:e.pointerId,x:e.clientX,y:e.clientY,cx,cy,last:Math.atan2(e.clientY-cy,e.clientX-cx),angle:0,distance:0,near:Math.hypot(e.clientX-cx,e.clientY-cy)<b.width*.16,tick:0};knob.setPointerCapture(e.pointerId)});
 knob.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;const a=Math.atan2(e.clientY-drag.cy,e.clientX-drag.cx),delta=Math.atan2(Math.sin(a-drag.last),Math.cos(a-drag.last))*180/Math.PI;drag.last=a;drag.distance=Math.max(drag.distance,Math.hypot(e.clientX-drag.x,e.clientY-drag.y));drag.angle=Math.max(-280,Math.min(280,drag.near?(e.clientX-drag.x)*2.6+(e.clientY-drag.y)*1.5:drag.angle+delta));if(drag.distance>4){art.classList.add("turning");art.style.setProperty("--knob-angle",drag.angle+"deg");const t=Math.floor(Math.abs(drag.angle)/25);if(t!==drag.tick){drag.tick=t;const ctx=audioReady();if(ctx)shortNoise(ctx,ctx.currentTime+.01,.035,2400,.045)}}});
-function endDrag(e,cancel=false){if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(knob.hasPointerCapture(e.pointerId))knob.releasePointerCapture(e.pointerId);art.classList.remove("turning");if(d.distance>5||cancel)suppressClickUntil=performance.now()+550;if(!cancel&&(Math.abs(d.angle)>43||d.distance>28)){draw(1,d.angle);return}art.style.setProperty("--knob-angle","0deg")}
+function endDrag(e,cancel=false){if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(knob.hasPointerCapture(e.pointerId))knob.releasePointerCapture(e.pointerId);if(d.distance>5||cancel)suppressClickUntil=performance.now()+550;
+ if(!cancel&&(Math.abs(d.angle)>43||d.distance>28)){draw(1,d.angle);return}
+ if(d.distance>4){art.classList.add("returning");art.style.setProperty("--knob-angle","0deg");setTimeout(()=>art.classList.remove("returning","turning"),170)}else{art.classList.remove("turning");art.style.setProperty("--knob-angle","0deg")}}
 knob.addEventListener("pointerup",e=>endDrag(e));knob.addEventListener("pointercancel",e=>endDrag(e,true));knob.addEventListener("lostpointercapture",e=>endDrag(e,true));knob.addEventListener("click",e=>{if(e.detail>0&&performance.now()<suppressClickUntil)return;draw(1)});
 $("sound-toggle").addEventListener("click",()=>{soundOn=!soundOn;try{localStorage.setItem("memeow-sound",soundOn?"on":"off")}catch{}syncSound();if(soundOn){const ctx=audioReady();if(ctx)shortNoise(ctx,ctx.currentTime+.02,.05,2400,.06)}});syncSound();
 $("mobile-toggle").addEventListener("click",openAlbum);$("album-close").addEventListener("click",()=>closeModal($("album-modal")));
