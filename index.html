@@ -17,15 +17,14 @@ h1,h2{font-weight:700;letter-spacing:-.045em}
 .hero h1{font-weight:700;letter-spacing:-.05em}
 .hero .second-line{font-style:normal}
 #collection .collection-header h2{letter-spacing:-.04em}
-/* The knob handles single draws; a lightweight text action draws five. */
-#machine .controls{width:auto;align-self:center;padding:0 0 6px}
+/* The knob handles single draws; the compact secondary button draws five. */
+#machine .controls{width:auto;align-self:center;padding:4px 0 10px}
 #machine .pull-row{display:flex;justify-content:center}
 #machine #pull-one{display:none!important}
-#machine #pull-five{min-height:44px;min-width:76px;padding:6px 12px;text-align:center;background:none;border:0;border-radius:4px;box-shadow:none;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;filter:none;transition:color .2s}
-#machine #pull-five>span:first-child{display:block;font-size:14px;line-height:1.2;letter-spacing:0}
-#machine #pull-five small,#machine #pull-five:before,#machine #pull-five:after{display:none}
-#machine #pull-five:hover:not(:disabled),#machine #pull-five:active:not(:disabled){background:none;box-shadow:none;color:var(--tomato);transform:none;filter:none}
-#machine #pull-five:disabled{opacity:.45;filter:none}
+#machine #pull-five{text-align:center;min-height:36px;min-width:75px;padding:6px 14px;border-radius:7px}
+#machine #pull-five>span:first-child{display:block;font-size:13px;line-height:1.15;letter-spacing:-.015em}
+#machine #pull-five small{display:none}
+@media(pointer:coarse){#machine #pull-five{min-height:44px}}
 </style>
 </head>
 <body>
