@@ -121,7 +121,7 @@
  const exchange=dialog("club-exchange","Duplicate exchange"),ach=dialog("club-achievements","Achievements"),shared=dialog("club-shared","A friend's discovery");
  const tools=el("div","club-tools");
  function tool(label,fn){const b=button("club-tool","",fn);b.append(el("span","",label),el("strong","","0"));tools.append(b);return b.lastChild}
- const spareLabel=tool("↔ Exchange",showExchange),achievementLabel=tool("✦ Achievements",showAchievements);
+ const spareLabel=tool("Exchange",showExchange),achievementLabel=tool("Achievements",showAchievements);
  $("collection").querySelector(".progress-line").after(tools);
  function refresh(){
   spareLabel.textContent=spare()+" spare";

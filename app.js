@@ -13,11 +13,11 @@ function foundCount(){return cats.filter(c=>state.found[c.id]>0).length}
 function showToast(message){const t=$("toast");t.textContent=message;t.classList.remove("hidden");clearTimeout(showToast.t);showToast.t=setTimeout(()=>t.classList.add("hidden"),3200)}
 function updateStats(){
  const n=foundCount(),total=cats.length||60,p=Math.round(n/total*100);
- $("unique-count").textContent=String(n).padStart(2,"0");$("mobile-count").textContent=n+" / "+total;
+ $("unique-count").textContent=String(n);$("mobile-count").textContent=n+" / "+total;
  $("progress-bar").style.width=p+"%";$("album-progress-track").setAttribute("aria-valuenow",n);
  $("progress-label").textContent=p+"%";
  $("draw-count").textContent=state.draws+" "+(state.draws===1?"draw":"draws");
- $("collection-summary").textContent=n===total?"You caught them all! ✦":n===0?"The mystery begins…":(total-n)+" mysteries left";
+ $("collection-summary").textContent=n===total?"Collection complete":(total-n)+" cats to discover";
 }
 function sticker(c,interactive=true,preview=false){
  const count=c?state.found[c.id]||0:0,slot=document.createElement(count&&interactive?"button":"div");
@@ -32,7 +32,7 @@ function sticker(c,interactive=true,preview=false){
   if(interactive)slot.addEventListener("click",()=>openDetail(c));
  }else{
   const number=c?cats.indexOf(c)+1:null;slot.setAttribute("aria-label",number?"Undiscovered collectible "+number:"Undiscovered sticker");
-  const q=document.createElement("span");q.className="question";q.setAttribute("aria-hidden","true");q.textContent="?";const label=document.createElement("span");label.className="locked-label";label.setAttribute("aria-hidden","true");label.textContent=number?"NO. "+String(number).padStart(2,"0"):"MYSTERY";slot.append(q,label);
+  const q=document.createElement("span");q.className="question";q.setAttribute("aria-hidden","true");q.textContent="?";const label=document.createElement("span");label.className="locked-label";label.setAttribute("aria-hidden","true");label.textContent=number?"No. "+String(number).padStart(2,"0"):"Mystery";slot.append(q,label);
  }
  return slot;
 }
@@ -157,7 +157,7 @@ function finishReveal(force=false){if(revealPhase==="traveling"&&!force)return;c
 // Short, non-musical mechanical clicks and plastic pop sounds; never auto-play.
 let soundOn=true,audioContext=null;
 try{soundOn=localStorage.getItem("memeow-sound")!=="off"}catch{}
-function syncSound(){const b=$("sound-toggle");b.setAttribute("aria-pressed",String(soundOn));b.setAttribute("aria-label",soundOn?"Sound effects on":"Sound effects off");b.title=soundOn?"Sound effects on":"Sound effects off";$("sound-icon").textContent=soundOn?"♪":"×"}
+function syncSound(){const b=$("sound-toggle");b.setAttribute("aria-pressed",String(soundOn));b.setAttribute("aria-label",soundOn?"Sound effects on":"Sound effects off");b.title=soundOn?"Sound effects on":"Sound effects off"}
 function audioReady(){
  if(!soundOn)return null;
  try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return null;audioContext||=new Audio();if(audioContext.state==="suspended")audioContext.resume().catch(()=>{});return audioContext}catch{return null}
@@ -220,38 +220,7 @@ document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setF
 $("category-filter").addEventListener("change",e=>{activeSeries=e.target.value;renderCollection();$("collection-grid").scrollTop=0});
 $("reset").addEventListener("click",()=>{if(!state.draws){showToast("Nothing to reset yet.");return}if(confirm("Reset all collected cats and draw history?")){state={found:{},draws:0,pending:[],recent:[]};save();activeSeries="all";$("category-filter").value="all";setFilter("all");updateAll();showToast("A fresh start!")}});
 $("odds-toggle").addEventListener("click",()=>{const open=$("odds-panel").classList.toggle("hidden")===false;$("odds-toggle").setAttribute("aria-expanded",String(open))});
-// The pointer illuminates the paper backdrop and gives nearby headline letters a small lift.
-const heading=$("page-title"), liveLetters=[];
-for(const line of heading.querySelectorAll(".hero-line")){
- const txt=line.textContent;line.replaceChildren();
- for(const char of txt){
-  const letter=document.createElement("span");letter.className="hero-letter";letter.textContent=char===" "?"\u00a0":char;
-  if(char===" ")letter.classList.add("letter-space");
-  line.append(letter);if(char!==" ")liveLetters.push(letter);
- }
-}
-if(!reduceMotion&&matchMedia("(hover: hover) and (pointer: fine)").matches){
- let mouseX=innerWidth/2,mouseY=innerHeight/2,frame=0;
- function resetLetters(){
-  for(const letter of liveLetters){letter.style.setProperty("--lift","0px");letter.style.setProperty("--tilt","0deg");letter.style.setProperty("--scale","1")}
- }
- function paintPointer(){
-  frame=0;document.documentElement.style.setProperty("--mx",(mouseX/innerWidth*100).toFixed(2)+"%");
-  document.documentElement.style.setProperty("--my",(mouseY/innerHeight*100).toFixed(2)+"%");
-  const bounds=heading.getBoundingClientRect();
-  if(mouseX<bounds.left-110||mouseX>bounds.right+110||mouseY<bounds.top-110||mouseY>bounds.bottom+110){resetLetters();return}
-  for(const letter of liveLetters){
-   const b=letter.getBoundingClientRect();const dx=mouseX-(b.left+b.width/2),dy=mouseY-(b.top+b.height/2);
-   const strength=Math.max(0,1-Math.hypot(dx,dy)/115);
-   letter.style.setProperty("--lift",(-6*strength).toFixed(2)+"px");
-   letter.style.setProperty("--tilt",(dx/115*strength*5).toFixed(2)+"deg");
-   letter.style.setProperty("--scale",(1+.04*strength).toFixed(3));
-  }
- }
- document.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"){mouseX=e.clientX;mouseY=e.clientY;if(!frame)frame=requestAnimationFrame(paintPointer)}},{passive:true});
- document.addEventListener("pointerleave",()=>{resetLetters();document.documentElement.style.setProperty("--mx","50%");document.documentElement.style.setProperty("--my","22%")});
-}
-
+// The homepage uses a restrained text-color hover rather than global pointer-driven animation.
 $("share-button").addEventListener("click",async()=>{
  const link=new URL("https://softserif.github.io/MEMEOW-Gacha/");
  if(navigator.share){

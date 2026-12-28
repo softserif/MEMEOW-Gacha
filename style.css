@@ -302,3 +302,201 @@ footer{display:flex;justify-content:space-between;gap:12px;align-items:center;fo
 .photo-machine.batch-intermediate .capsule-chute{animation:chute-batch-clear var(--drop-ms) var(--drop-delay) linear both}
 @keyframes chute-batch-clear{0%,85%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.photo-machine.turn-cycle,.photo-machine.turn-cycle .knob-handle,.photo-machine.turn-cycle .capsule-agitator,.photo-machine.turn-cycle .capsule-chute .machine-drop-ball{animation:none!important}}
+
+/* Homepage craft pass — direction: vintage capsule counter, quiet paper and enamel.
+   Design audit workflow adapted from unslop by Damir Sokolovsky (@heydamir), CC BY 4.0.
+   Existing photograph, molded draw control, catalog and mechanical/reveal animations are preserved. */
+
+/* 1 — Spacing: consistent 4px rhythm and deliberate separation of the album controls. */
+#game{padding:24px 48px 12px;gap:16px}
+#game .hero{gap:16px}
+#game .hero h1{margin:8px 0}
+#game .hero-actions{gap:8px;padding:0;align-self:flex-start}
+#game .game-layout{gap:40px}
+#collection{padding:20px 20px 0;--grid-gap:8px}
+#collection .collection-header{align-items:center;gap:12px}
+#collection .progress-line{margin:16px 0 12px;gap:8px}
+#collection .club-tools{gap:8px;margin:0 0 8px}
+#collection .club-tool{min-height:40px;padding:8px 12px;gap:8px}
+#collection .collection-tools{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px;margin-bottom:12px}
+#collection .tabs{display:flex;width:100%;padding:4px;gap:4px}
+#collection .tab{flex:1;min-width:0;padding:8px 4px;min-height:32px}
+#collection select{width:100%;height:42px;min-width:0;max-width:none;padding:8px 32px 8px 12px}
+#collection .collection-grid{padding:0 4px 8px 0;gap:var(--grid-gap)}
+#collection .collection-footer{gap:8px;margin-top:8px;padding:8px 0 12px;min-height:40px}
+#collection .collection-status,#collection .collection-settings{gap:12px}
+#collection .text-button{min-height:32px;padding:4px 0}
+#collection .cat-slot{padding:8px;gap:4px}
+#collection .cat-slot.found{padding:0}
+#game footer{padding-top:0;gap:16px}
+@media(max-width:1100px){#game{padding:20px 32px 12px}#game .game-layout{gap:24px}#collection{padding:16px 16px 0}}
+@media(max-width:760px){
+ #game{padding:16px 16px max(12px,env(safe-area-inset-bottom));gap:12px}
+ #game .hero{gap:8px}#game .game-layout{gap:0}
+ #collection{padding:max(16px,env(safe-area-inset-top)) 16px max(8px,env(safe-area-inset-bottom))}
+ #collection .collection-header{padding-right:48px}
+ #collection .collection-tools{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+ #collection .tab{padding:8px 3px;min-height:36px}
+ #collection select{height:46px;padding-left:8px}
+ #collection .club-tool{padding:8px}
+ #collection .collection-grid{--cols:4;--grid-gap:8px}
+ #collection .text-button{min-height:40px}
+}
+@media(max-width:350px){#game{padding-inline:12px}#collection{padding-inline:12px}}
+@media(max-height:540px) and (min-width:761px){
+ #game{padding:12px 24px 8px;gap:8px}
+ #game .game-layout{gap:24px}
+ #collection{padding:12px 12px 0}
+ #collection .progress-line{margin:8px 0}
+ #collection .club-tools,#collection .collection-tools{margin-bottom:8px}
+ #collection .collection-footer{margin-top:4px;padding:4px 0}
+}
+@media(max-height:540px) and (max-width:760px) and (min-width:480px){#game{padding:8px 16px;gap:8px}}
+
+/* 2 — Color: keep the warm heritage tone and user-requested gradient, but remove
+   the competing peach/mint fields and let the real machine provide saturated color. */
+:root{--shop-paper:#f7f3e9;--shop-panel:#fdfbf5;--shop-raised:#efebe0;--shop-hairline:#253d3530;--shop-primary:#243e35;--shop-secondary:#4f6056;--shop-muted:#697366;--shop-accent:#315a47;--shop-red:#b63827;background:var(--shop-paper)}
+body{background:linear-gradient(155deg,#faf7ef 0%,#f1ece0 100%);background-attachment:fixed}
+#game .hero .eyebrow{color:var(--shop-secondary)}
+#game .hero .brand-wordmark{color:var(--shop-red)}
+#game .hero h1,#game .hero .second-line{color:var(--shop-primary)}
+#game .hero p{color:var(--shop-secondary)}
+#game .hero p strong{color:var(--shop-primary)}
+#game .hero .utility-button,#game .hero .sound-toggle.utility-button{color:var(--shop-primary);background:#faf7ef80;border:1px solid var(--shop-hairline);box-shadow:none}
+#game .hero .utility-button:hover,#game .hero .sound-toggle.utility-button:hover{background:var(--shop-raised);border-color:#253d3550}
+#collection{background:var(--shop-panel);border:1px solid #253d3538;box-shadow:0 8px 24px #26281a0b}
+#collection .counter,#collection .counter strong{color:var(--shop-accent)}
+#collection .counter span,#collection .progress-line>span{color:var(--shop-secondary)}
+#collection .progress-track{background:#e8e4d9;border:0;box-shadow:none;height:8px}
+#collection .progress-track>div{background:var(--shop-accent)}
+#collection .club-tool{color:var(--shop-primary);background:var(--shop-panel);border:1px solid var(--shop-hairline);box-shadow:none}
+#collection .club-tool:hover{background:var(--shop-raised);border-color:#253d3550}
+#collection .club-tool strong{background:none;color:var(--shop-secondary);padding:0}
+#collection .tabs{background:var(--shop-raised);border:1px solid var(--shop-hairline);box-shadow:none}
+#collection .tab{color:var(--shop-secondary);background:transparent;border:0;box-shadow:none}
+#collection .tab.active{background:var(--shop-accent);color:#fffdf8;box-shadow:none}
+#collection .tab:not(.active):hover{background:#e2e1d5;color:var(--shop-primary)}
+#collection select{color:var(--shop-primary);background-color:var(--shop-panel);border:1px solid var(--shop-hairline)}
+#collection .odds-panel{background:var(--shop-raised);border-color:var(--shop-hairline);padding:8px 12px;margin-bottom:12px}
+#collection .cat-slot.locked{background:#f5f2e9;border:1px dashed #a8b0a0;box-shadow:none}
+#collection .cat-slot .question{color:#87968a}
+#collection .cat-slot .locked-label{color:var(--shop-muted)}
+#collection .cat-slot.found{border:1px solid #253d3560;background:var(--shop-panel)}
+#collection .sticker-caption{background:#243e35ed}
+#collection .slot-count{background:var(--shop-panel);border-color:#243e3548}
+#collection .collection-grid{scrollbar-color:#899a8c #efebe2}
+#collection .collection-footer{border-color:var(--shop-hairline);color:var(--shop-secondary)}
+#collection .text-button{color:var(--shop-primary);text-decoration-thickness:1px;text-underline-offset:3px}
+#collection .empty-state{border-color:#a8b0a0;background:#f5f2e9}
+#game footer{color:var(--shop-secondary)}
+.mobile-dock .mobile-toggle{color:var(--shop-primary);background:var(--shop-panel);border-color:var(--shop-hairline);box-shadow:none}
+.mobile-dock .mobile-toggle strong{color:var(--shop-secondary)}
+@media(max-width:760px){#collection{border:0;box-shadow:none}}
+
+/* 3 — Icons: one stroke, no arrow/sparkle badges masquerading as controls. */
+#game .ui-icon{width:18px;height:18px;flex:none;display:block}
+#game #sound-icon .sound-muted{display:none}
+#game #sound-toggle[aria-pressed=false] .sound-waves{display:none}
+#game #sound-toggle[aria-pressed=false] .sound-muted{display:inline}
+#game .utility-button{gap:8px}
+#game .eyebrow-separator{width:1px;height:12px;background:#69736660;flex:none}
+
+/* 4 — Copy: the actual text lives in index.html/app.js/club.js.
+   Keep the playful title, brand punctuation and numbered collector slots, not duplicate labels. */
+
+/* 5 — Type: preserve Space Grotesk; build hierarchy through size, not excessive weight. */
+#game .hero .eyebrow{font-size:13px;line-height:20px;font-weight:400;letter-spacing:0;gap:8px}
+#game .brand-wordmark{font-size:15px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+#game .hero h1{font-size:clamp(40px,4.8vw,64px);line-height:1.05;letter-spacing:-.035em;font-weight:600;white-space:normal}
+#game .hero p{font-size:16px;font-weight:400;line-height:1.45}
+#game .hero p strong{font-weight:500}
+#game .hero-actions .utility-button{font-size:13px;font-weight:500;letter-spacing:0}
+#collection .collection-header h2{font-size:32px;line-height:1.1;font-weight:600;letter-spacing:-.025em;margin:0}
+#collection .counter strong{font-size:32px;letter-spacing:-.02em;font-weight:500;font-variant-numeric:tabular-nums}
+#collection .counter span{font-size:14px;font-weight:400;font-variant-numeric:tabular-nums;letter-spacing:0}
+#collection .club-tool{font-size:14px;font-weight:500;letter-spacing:0}
+#collection .club-tool strong{font-size:13px;font-weight:400;letter-spacing:0;font-variant-numeric:tabular-nums}
+#collection .tab,#collection select{font-size:14px;font-weight:500;letter-spacing:0}
+#collection .progress-line>span{font-size:13px;font-weight:400;letter-spacing:0;font-variant-numeric:tabular-nums}
+#collection .cat-slot .question{font-size:26px;line-height:1;font-weight:500}
+#collection .cat-slot .locked-label{font-size:12px;font-weight:400;letter-spacing:0;font-variant-numeric:tabular-nums}
+#collection .sticker-caption strong{font-size:12px;line-height:1.3;font-weight:500;letter-spacing:0}
+#collection .slot-count{font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
+#collection .collection-footer,#collection .text-button{font-size:13px;font-weight:400;letter-spacing:0}
+#collection .collection-status{font-variant-numeric:tabular-nums}
+#collection .odds-panel{font-size:12px;font-weight:400}
+#game footer{font-size:12px;line-height:1.4;letter-spacing:0}
+#game .mobile-toggle{font-size:15px;font-weight:500;letter-spacing:0}
+#game .mobile-toggle strong{font-weight:500;font-variant-numeric:tabular-nums}
+@media(max-width:1100px) and (min-width:761px){
+ #collection .club-tool{font-size:13px;padding:8px}
+ #collection .club-tool strong{font-size:12px}
+ #collection .tab,#collection select{font-size:12px}
+ #collection .collection-header h2,#collection .counter strong{font-size:28px}
+}
+@media(max-width:760px){
+ #game .hero .eyebrow{font-size:12px;line-height:16px;flex-wrap:wrap;gap:4px 8px;align-content:center}
+ #game .hero h1{font-size:clamp(30px,7.5vw,40px);margin:8px 0 4px;letter-spacing:-.025em;line-height:1.08}
+ #game .hero p{font-size:14px;line-height:1.4}
+ #collection .collection-header h2,#collection .counter strong{font-size:28px}
+ #collection .club-tool{font-size:13px}
+ #collection .club-tool strong{font-size:12px}
+ #collection .tab,#collection select{font-size:12px}
+ #collection .cat-slot .question{font-size:24px}
+ #collection .cat-slot .locked-label{font-size:11px}
+}
+@media(max-width:350px){
+ #game .brand-wordmark{font-size:14px}
+ #game .hero h1{font-size:28px}
+ #collection .club-tool{font-size:12px;padding:8px 6px;gap:4px}
+ #collection .club-tool strong{font-size:11px}
+}
+@media(max-height:540px) and (min-width:761px){#game .hero h1{font-size:36px;margin:4px 0}#game .hero p{font-size:14px}#collection .collection-header h2,#collection .counter strong{font-size:24px}}
+
+/* 6 — Layout: keep the machine/album split and full-height catalog.
+   A shorter heading makes room for the product, without growing the machine past its established scale. */
+@media(min-width:761px){#game .photo-machine{height:min(93cqh,139.5cqw,68dvh)}}
+@media(max-width:760px){
+ #game .hero{display:block}
+ #game .hero-copy{width:100%}
+ #game .hero .eyebrow{max-width:calc(100% - 104px);min-height:44px}
+ #game .hero-actions{position:absolute;right:0;top:0;gap:8px}
+ #game .hero-actions .utility-button{width:44px;height:44px;padding:0}
+ #game .share-label{display:none}
+}
+@media(max-height:540px) and (max-width:760px) and (min-width:480px){
+ #game .hero .eyebrow{min-height:32px}
+ #game .hero-actions .utility-button{width:36px;height:36px;min-width:36px;min-height:36px}
+ #game .hero h1{font-size:30px;margin:4px 0}
+}
+
+/* 7 — Details: quiet hairlines and consistent corners; intentional serial numbers remain. */
+#game .hero .utility-button{border-radius:8px;height:40px}
+#game .hero .sound-toggle.utility-button{width:40px;height:40px}
+#game .hero .share-button{padding:0 12px}
+#collection{border-radius:16px}
+#collection .club-tool,#collection select,#collection .tabs,#collection .odds-panel{border-radius:8px}
+#collection .tab{border-radius:4px}
+#collection .cat-slot,#collection .empty-state{border-radius:8px}
+#collection .progress-track{border-radius:4px}
+#collection .slot-rarity{width:8px;height:8px;top:8px;left:8px}
+#collection .slot-count{top:8px;right:8px;border-radius:4px;padding:2px 4px}
+#collection .text-button{background:none}
+#game .mobile-toggle{border-radius:8px}
+#game .hero button:focus-visible,#collection button:focus-visible,#collection select:focus-visible{outline:2px solid var(--shop-red);outline-offset:2px}
+#collection .cat-slot:focus-visible{outline-offset:-3px}
+@media(max-width:760px){#collection{border-radius:0}#game .hero .utility-button,#game .hero .sound-toggle.utility-button{width:44px;height:44px;padding:0}}
+
+/* 8 — Visuals: deliberately retain the real machine, its physical shadow and all real cat artwork. */
+#game .studio-floor:after{background:radial-gradient(ellipse,#3a3a2d28 0%,#3a3a2d13 42%,transparent 73%)}
+#game .machine-photo{filter:drop-shadow(8px 10px 12px #302b2330)}
+
+/* 9 — Motion: only quiet hover feedback on the chrome; no pointer-following wash.
+   Physical machine movement, sound, unboxing and Legendary reveals are unchanged. */
+#game .hero .utility-button,#collection .club-tool,#collection .tab,#collection select,#collection .cat-slot.found{transition:background-color 150ms ease-out,border-color 150ms ease-out,color 150ms ease-out,opacity 150ms ease-out}
+#game .hero .utility-button:hover,#collection .club-tool:hover,#collection .cat-slot.found:hover{transform:none}
+#collection .cat-slot.found:hover{box-shadow:none;border-color:var(--shop-accent)}
+#collection .progress-track>div{transition:none}
+#game .hero .hero-line{transition:color 150ms ease-out}
+@media(hover:hover) and (pointer:fine){#game .hero .second-line:hover{color:var(--shop-red)}}
+@media(prefers-reduced-motion:reduce){#game .hero .hero-line{transition:none}}
